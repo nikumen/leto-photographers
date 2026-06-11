@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Я-ЛЕТО · Фотографы 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;box-sizing:border-box}
+body{background:#0A0A0F;color:#fff;font-family:'Inter',system-ui,sans-serif;margin:0}
+
+/* Hero */
+@keyframes gradientDrift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero-bg{background:linear-gradient(-45deg,#0A0A0F 0%,#16062e 25%,#060e22 50%,#1a0624 75%,#0A0A0F 100%);background-size:400% 400%;animation:gradientDrift 14s ease infinite}
+.noise-overlay{position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.035}
+.hero-glow{position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse at center,rgba(140,60,255,.13) 0%,transparent 65%);pointer-events:none}
+
+/* Layout */
+.layout{max-width:1200px;margin:0 auto;padding:2.5rem 1.25rem 8rem;display:grid;grid-template-columns:340px 1fr;gap:2rem;align-items:start}
+
+/* Filter panel */
+.filters{position:sticky;top:1.25rem;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:1.25rem 1.25rem 1.375rem;max-height:calc(100vh - 2.5rem);overflow-y:auto;scrollbar-width:thin}
+.filters::-webkit-scrollbar{width:4px}
+.filters::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:2px}
+.filters-toggle{display:none}
+.f-label{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:rgba(255,255,255,.4);margin:0 0 .65rem;font-family:'Space Grotesk',sans-serif}
+.f-section{margin-top:1.35rem}
+.f-section:first-child{margin-top:0}
+
+/* City segment */
+.seg{display:flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:.25rem;gap:.2rem}
+.seg-btn{flex:1;border:none;background:none;color:rgba(255,255,255,.55);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;padding:.5rem .4rem;border-radius:100px;cursor:pointer;min-height:40px;transition:background 200ms ease,color 200ms ease;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.seg-btn:hover{color:#fff}
+.seg-btn.active{background:#fff;color:#0A0A0F}
+.seg-count{font-size:.72rem;opacity:.55;margin-left:.3rem;font-variant-numeric:tabular-nums}
+.seg-btn.active .seg-count{opacity:.5}
+
+/* Calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem}
+.cal-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.9rem;letter-spacing:-.01em}
+.cal-nav{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(255,255,255,.7);font-size:1.05rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 160ms ease,border-color 160ms ease;-webkit-tap-highlight-color:transparent}
+.cal-nav:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.cal-nav:disabled{opacity:.25;cursor:not-allowed}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.22rem}
+.cal-wd{font-size:.6rem;color:rgba(255,255,255,.32);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding:.15rem 0 .25rem;font-weight:600}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:.8rem;cursor:pointer;border:1px solid transparent;background:rgba(255,255,255,.035);transition:background 150ms ease,transform 150ms ease;min-height:34px;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+.cal-day:hover:not(.disabled):not(.selected){background:rgba(255,255,255,.11)}
+.cal-day.disabled{opacity:.22;cursor:not-allowed;background:none}
+.cal-day.today{border-color:rgba(255,255,255,.28)}
+.cal-day.selected{background:linear-gradient(135deg,#BF5AF2,#FF2D55 75%,#FF9F0A);color:#fff;font-weight:700;border-color:transparent;box-shadow:0 3px 12px rgba(255,45,85,.3)}
+.cal-day.selected:hover{transform:scale(.96)}
+.cal-day.avail{position:relative}
+.cal-day.avail:not(.selected){border-color:rgba(48,209,88,.4);background:rgba(48,209,88,.08)}
+.cal-day.avail:not(.selected)::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:#30D158;box-shadow:0 0 5px rgba(48,209,88,.9)}
+/* Availability — card line + booking note */
+.pc-avail{display:flex;align-items:center;gap:.4rem;font-family:'Space Grotesk',sans-serif;font-size:.76rem;font-weight:600;color:#5AD17A;line-height:1.35}
+.pc-avail-dot{width:6px;height:6px;border-radius:50%;background:#30D158;box-shadow:0 0 6px #30D158;flex:none}
+.bk-avail{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:0 0 .7rem;padding:.5rem .7rem;background:rgba(48,209,88,.1);border:1px solid rgba(48,209,88,.25);border-radius:10px;font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;color:rgba(255,255,255,.82);line-height:1.4}
+.bk-avail b{color:#fff}
+.bk-avail .bk-avail-dot{width:7px;height:7px;border-radius:50%;background:#30D158;box-shadow:0 0 6px #30D158;flex:none}
+.bk-avail-warn{display:block;width:100%;color:#FF9F0A;margin-top:.1rem}
+
+/* Date chips */
+.chips-list{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
+.date-chip{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:100px;padding:.26rem .35rem .26rem .65rem;font-size:.78rem;font-weight:500;white-space:nowrap;animation:fadeUp 220ms ease forwards}
+.chip-x{color:rgba(255,255,255,.4);cursor:pointer;font-size:1rem;line-height:1;width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:color 150ms ease,background 150ms ease;-webkit-tap-highlight-color:transparent}
+.chip-x:hover{color:#fff;background:rgba(255,255,255,.12)}
+.chips-empty{font-size:.78rem;color:rgba(255,255,255,.3);margin-top:.6rem;line-height:1.5}
+
+/* Hours */
+.hours-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.hour-select{font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:600;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.45rem 1.9rem .45rem .75rem;cursor:pointer;min-height:38px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23ffffff' stroke-opacity='.5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;transition:border-color 160ms ease}
+.hour-select:hover{border-color:rgba(255,255,255,.25)}
+.hour-select:focus{outline:none;border-color:rgba(255,255,255,.35)}
+.hour-select option{background:#16161f;color:#fff}
+.hour-dash{color:rgba(255,255,255,.4);font-weight:600}
+.presets{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.65rem}
+.preset-chip{font-family:'Space Grotesk',sans-serif;font-size:.76rem;font-weight:600;color:rgba(255,255,255,.6);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:.32rem .75rem;cursor:pointer;transition:background 160ms ease,color 160ms ease,border-color 160ms ease;min-height:32px;-webkit-tap-highlight-color:transparent}
+.preset-chip:hover{color:#fff;border-color:rgba(255,255,255,.26)}
+.preset-chip.active{background:#fff;color:#0A0A0F;border-color:#fff}
+.dur-line{margin-top:.7rem;font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;color:rgba(255,255,255,.7)}
+.dur-line b{color:#fff}
+/* Hours mode toggle */
+.hours-mode{display:inline-flex;gap:.25rem;padding:.25rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:11px;margin-bottom:.75rem}
+.hmode-btn{font-family:'Space Grotesk',sans-serif;font-size:.77rem;font-weight:600;color:rgba(255,255,255,.55);background:none;border:none;border-radius:8px;padding:.4rem .8rem;cursor:pointer;transition:background 160ms ease,color 160ms ease;min-height:32px;-webkit-tap-highlight-color:transparent}
+.hmode-btn:hover{color:#fff}
+.hmode-btn.active{background:rgba(255,255,255,.12);color:#fff}
+.hours-count-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.hours-count-row .hour-select{min-width:92px}
+.hour-unit{font-size:.78rem;color:rgba(255,255,255,.5);font-weight:500;line-height:1.35}
+
+/* Summary */
+.summary{margin-top:1.4rem;padding:.8rem .95rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:13px;font-family:'Space Grotesk',sans-serif;font-size:.82rem;font-weight:600;color:rgba(255,255,255,.78);line-height:1.55;position:relative;overflow:hidden}
+.summary::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#BF5AF2,#FF2D55,#FF9F0A)}
+.summary .sum-total{color:#fff}
+
+/* Content head */
+.content-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.content-title{font-family:'Space Grotesk',sans-serif;font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.content-sub{font-size:.85rem;color:rgba(255,255,255,.4)}
+
+/* Photographer grid */
+.photog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:1.25rem}
+
+/* Photographer card */
+.photog-card{position:relative;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform 300ms cubic-bezier(.22,1,.36,1),box-shadow 300ms cubic-bezier(.22,1,.36,1),border-color 300ms ease}
+.photog-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.14);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.pc-img-wrap{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden}
+.pc-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.82) brightness(.82);transition:transform 500ms cubic-bezier(.22,1,.36,1),filter 300ms ease}
+.photog-card:hover .pc-img-wrap img{transform:scale(1.04);filter:saturate(.95) brightness(.9)}
+.pc-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:2.75rem;font-weight:700;letter-spacing:-.02em}
+.pc-overlay{position:absolute;bottom:0;left:0;right:0;top:35%;background:linear-gradient(to top,rgba(10,10,15,.97) 0%,rgba(10,10,15,.45) 60%,transparent 100%);pointer-events:none}
+.pc-name{position:absolute;bottom:.85rem;left:1rem;right:1rem;font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.pc-city-badge{position:absolute;top:10px;left:10px;z-index:2;font-family:'Space Grotesk',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(10,10,15,.55);border:1px solid rgba(255,255,255,.18);border-radius:100px;padding:.22rem .6rem;color:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pc-foot{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.7rem;flex:1}
+.pc-price{font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:700;color:#fff;letter-spacing:-.01em}
+.pc-price .pc-price-unit{font-size:.72rem;font-weight:500;color:rgba(255,255,255,.45)}
+.pc-price.pc-price-tbd{font-size:.78rem;font-weight:500;color:rgba(255,255,255,.4)}
+.pc-price-wrap{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem .5rem}
+.pc-price-was{font-size:.78rem;color:rgba(255,255,255,.42);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3);font-variant-numeric:tabular-nums}
+.pc-price-off{font-size:.62rem;font-weight:700;padding:.16rem .42rem;border-radius:999px;color:#fff;line-height:1;background:linear-gradient(95deg,rgba(191,90,242,.92),rgba(255,45,85,.92) 60%,rgba(255,159,10,.92))}
+.pc-price-barter{font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:-.01em}
+.pc-price-note{margin-top:.15rem;font-size:.72rem;font-weight:500;color:rgba(255,255,255,.5)}
+.pc-links{display:flex;flex-wrap:wrap;gap:.4rem}
+.pc-link{display:inline-flex;align-items:center;gap:.35rem;font-size:.74rem;font-weight:600;color:rgba(255,255,255,.62);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.3rem .55rem;text-decoration:none;transition:background 160ms ease,color 160ms ease,border-color 160ms ease;-webkit-tap-highlight-color:transparent}
+.pc-link:hover{color:#fff;border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.09)}
+.pc-link svg{flex-shrink:0;opacity:.8}
+.pc-link.pc-link-more{color:rgba(255,255,255,.45);background:rgba(255,255,255,.03)}
+.pc-link.pc-link-more:hover{color:rgba(255,255,255,.85)}
+.pc-book{margin-top:auto;width:100%;padding:.7rem;border-radius:11px;font-family:'Space Grotesk',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;border:1.5px solid var(--accent);background:var(--accent-soft);color:#fff;transition:transform 200ms ease,background 200ms ease,box-shadow 200ms ease;min-height:46px;-webkit-tap-highlight-color:transparent}
+.pc-book:hover{transform:scale(.985);box-shadow:0 0 22px var(--accent-glow)}
+
+/* Fade-in */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{opacity:0;animation:fadeUp 380ms cubic-bezier(.22,1,.36,1) forwards}
+
+/* Empty state */
+.empty-state{text-align:center;padding:3.5rem 1.5rem;color:rgba(255,255,255,.45);font-size:.95rem;line-height:1.6}
+.empty-state .es-emoji{font-size:2rem;display:block;margin-bottom:.75rem;opacity:.7}
+
+/* Modal */
+.modal-veil{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 280ms ease;padding:1rem}
+.modal-veil.on{opacity:1;pointer-events:all}
+.modal-box{background:#111119;border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:1.75rem;max-width:540px;width:100%;transform:translateY(18px) scale(.97);transition:transform 340ms cubic-bezier(.22,1,.36,1);max-height:90vh;overflow-y:auto;scrollbar-width:thin}
+.modal-veil.on .modal-box{transform:translateY(0) scale(1)}
+.modal-box::-webkit-scrollbar{width:5px}
+.modal-box::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:2px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.35rem;gap:1rem}
+.modal-x{background:rgba(255,255,255,.07);border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;color:rgba(255,255,255,.6);font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 200ms ease;-webkit-tap-highlight-color:transparent}
+.modal-x:hover{background:rgba(255,255,255,.12)}
+.bk-section{margin-top:1.4rem}
+.bk-cost{margin-top:1.1rem;padding:.85rem 1rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:13px;position:relative;overflow:hidden}
+.bk-cost::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#BF5AF2,#FF2D55,#FF9F0A)}
+.bk-cost-calc{font-family:'Space Grotesk',sans-serif;font-size:.85rem;font-weight:600;color:rgba(255,255,255,.78);line-height:1.5}
+.bk-cost-calc b{color:#fff}
+.bk-cost-price{font-size:.8rem;color:rgba(255,255,255,.5);margin-top:.35rem;line-height:1.45}
+.bk-cost-price.has-price{color:rgba(255,255,255,.85)}
+.bk-cost-price .bk-sum{font-family:'Space Grotesk',sans-serif;font-weight:700;color:#fff}
+.bk-field{margin-top:.85rem}
+.bk-field label{display:block;font-size:.74rem;font-weight:600;color:rgba(255,255,255,.5);margin-bottom:.4rem;font-family:'Space Grotesk',sans-serif}
+.bk-field label .req{color:#FF453A}
+.bk-input,.bk-textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.65rem .85rem;color:#fff;font-size:.9rem;font-family:'Inter',sans-serif;outline:none;transition:border-color 160ms ease}
+.bk-input:focus,.bk-textarea:focus{border-color:rgba(255,255,255,.4)}
+.bk-input::placeholder,.bk-textarea::placeholder{color:rgba(255,255,255,.28)}
+.bk-input.err,.bk-textarea.err{border-color:rgba(255,69,58,.7)}
+.bk-textarea{resize:none;line-height:1.5}
+.bk-err{display:none;color:#FF6B61;font-size:.8rem;margin-top:.75rem;line-height:1.45}
+.bk-err.on{display:block}
+.bk-send{width:100%;margin-top:1.3rem;background:#fff;color:#0A0A0F;border:none;border-radius:13px;padding:.95rem;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity 200ms ease,transform 200ms ease;min-height:52px;-webkit-tap-highlight-color:transparent}
+.bk-send:hover{opacity:.9;transform:scale(.99)}
+.bk-note{font-size:.74rem;color:rgba(255,255,255,.32);text-align:center;margin-top:.7rem;line-height:1.5}
+
+/* Booking success */
+.bk-success{text-align:center;padding:.5rem 0}
+.bk-success .bks-icon{width:58px;height:58px;border-radius:50%;background:rgba(48,209,88,.14);border:1px solid rgba(48,209,88,.45);display:flex;align-items:center;justify-content:center;margin:0 auto 1.1rem}
+.bk-success h3{font-family:'Space Grotesk',sans-serif;font-size:1.2rem;font-weight:700;margin:0 0 .55rem}
+.bk-success p{font-size:.875rem;color:rgba(255,255,255,.55);line-height:1.6;margin:0 0 1.3rem}
+.bks-summary{text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:1rem 1.1rem;font-size:.84rem;line-height:1.7;color:rgba(255,255,255,.7);white-space:pre-wrap;font-family:'Inter',sans-serif}
+.bks-tg{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;margin-top:1.2rem;background:rgba(42,171,238,.14);border:1px solid rgba(42,171,238,.45);color:#2AABEE;border-radius:13px;padding:.85rem;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none;min-height:50px;transition:background 200ms ease}
+.bks-tg:hover{background:rgba(42,171,238,.22)}
+.bks-alt{display:block;text-align:center;margin-top:.7rem;font-size:.76rem;color:rgba(255,255,255,.38);text-decoration:none}
+.bks-alt:hover{color:rgba(255,255,255,.6)}
+.bks-back{display:block;width:100%;margin-top:.7rem;background:none;border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.6);border-radius:13px;padding:.7rem;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;transition:background 200ms ease;min-height:44px}
+.bks-back:hover{background:rgba(255,255,255,.07)}
+
+/* city pill in modal */
+.bk-citypill{display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:100px;padding:.25rem .6rem;color:rgba(255,255,255,.7);margin-top:.35rem}
+
+/* Top buttons */
+.top-btn{position:fixed;top:16px;z-index:65;display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .85rem;border-radius:100px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.82);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.8rem;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background 200ms ease,border-color 200ms ease;text-decoration:none}
+.top-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+#helpBtn{right:16px}
+#backBtn{left:16px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:2px}
+
+/* Mobile */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;gap:1.25rem;padding-top:1.5rem}
+  .filters{position:static;max-height:none;top:auto}
+  .filters-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:none;color:#fff;cursor:pointer;padding:0;font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+  .filters-toggle .ft-summary{font-size:.78rem;font-weight:500;color:rgba(255,255,255,.5);font-family:'Space Grotesk',sans-serif}
+  .filters-toggle .ft-caret{transition:transform 250ms ease;color:rgba(255,255,255,.5)}
+  .filters.collapsed .filters-toggle .ft-caret{transform:rotate(-90deg)}
+  .filters-body{margin-top:1.1rem}
+  .filters.collapsed .filters-body{display:none}
+  .content-head{margin-bottom:1.1rem}
+}
+@media(min-width:901px){
+  .filters-toggle{display:none}
+}
+@media(max-width:520px){
+  .photog-grid{grid-template-columns:1fr 1fr;gap:.85rem}
+  .pc-name{font-size:1rem}
+  .pc-foot{padding:.75rem .8rem .85rem}
+  .modal-box{padding:1.35rem 1.15rem}
+}
+@media(max-width:380px){
+  .photog-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .hero-bg{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BUTTONS -->
+<a href="https://nikumen.github.io/letoOoO/" id="backBtn" class="top-btn" aria-label="К списку артистов">
+  <span aria-hidden="true">←</span><span>Артисты</span>
+</a>
+<button id="helpBtn" class="top-btn" onclick="openHelp()" aria-label="Как пользоваться сервисом">
+  <span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1.4px solid currentColor;font-size:.62rem;font-weight:700;">?</span><span>Как пользоваться</span>
+</button>
+
+<!-- HERO -->
+<section class="hero-bg" style="position:relative;overflow:hidden;min-height:38vh;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+  <div class="noise-overlay"></div>
+  <div class="hero-glow"></div>
+  <div style="position:relative;z-index:1;text-align:center;padding:3.5rem 1.25rem 2.5rem;max-width:720px;margin:0 auto;">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.32);margin-bottom:1.1rem;">ЛЕТО ВМЕСТЕ · ФОТОГРАФЫ</div>
+    <h1 style="font-family:'Space Grotesk',sans-serif;font-size:clamp(2.5rem,8vw,6rem);font-weight:700;line-height:.92;letter-spacing:-.04em;margin:0 0 1.1rem;">
+      <span style="display:block;background:linear-gradient(125deg,#BF5AF2 0%,#FF2D55 45%,#FF9F0A 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Фотографы</span>
+    </h1>
+    <p style="font-size:1rem;color:rgba(255,255,255,.42);max-width:430px;margin:0 auto 1.6rem;line-height:1.65;">Выберите город, даты и часы съёмки — и забронируйте фотографа. Расчёт почасовой.</p>
+    <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;">
+      <span style="display:inline-flex;align-items:center;gap:.375rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:100px;padding:.375rem .8rem;font-size:.8rem;color:rgba(255,255,255,.45);">
+        <span style="width:5px;height:5px;border-radius:50%;background:#30D158;display:inline-block;box-shadow:0 0 6px #30D158;"></span><span id="heroCount">17</span>&nbsp;фотографов
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:.375rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:100px;padding:.375rem .8rem;font-size:.8rem;color:rgba(255,255,255,.45);">
+        <span style="width:5px;height:5px;border-radius:50%;background:#BF5AF2;display:inline-block;box-shadow:0 0 6px #BF5AF2;"></span>Москва + Санкт-Петербург
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- FILTER PANEL -->
+  <aside class="filters" id="filters" aria-label="Фильтры подбора">
+    <button class="filters-toggle" id="filtersToggle" aria-expanded="true" aria-controls="filtersBody">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:.5rem;">⚙ Параметры съёмки</span>
+      <span style="display:flex;align-items:center;gap:.6rem;"><span class="ft-summary" id="ftSummary"></span><span class="ft-caret" aria-hidden="true">▾</span></span>
+    </button>
+
+    <div class="filters-body" id="filtersBody">
+      <div class="f-section">
+        <div class="f-label">Город</div>
+        <div class="seg" role="tablist" aria-label="Выбор города">
+          <button class="seg-btn active" role="tab" aria-selected="true" data-city="msk">Москва<span class="seg-count" id="cnt-msk"></span></button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-city="spb">Санкт-Петербург<span class="seg-count" id="cnt-spb"></span></button>
+        </div>
+      </div>
+
+      <div class="f-section">
+        <div class="f-label">Даты съёмки <span style="opacity:.6;font-weight:600;">· можно несколько</span></div>
+        <div id="filterCal"></div>
+        <div class="chips-list" id="filterChips"></div>
+      </div>
+
+      <div class="f-section">
+        <div class="f-label">Часы работы</div>
+        <div class="hours-mode" id="filterMode" role="tablist" aria-label="Режим выбора часов">
+          <button class="hmode-btn active" data-mode="range" role="tab" aria-selected="true">Интервал</button>
+          <button class="hmode-btn" data-mode="count" role="tab" aria-selected="false">Число часов</button>
+        </div>
+        <div class="hours-row" id="filterRange">
+          <select class="hour-select" id="hFrom" aria-label="Время начала"></select>
+          <span class="hour-dash">—</span>
+          <select class="hour-select" id="hTo" aria-label="Время окончания"></select>
+        </div>
+        <div class="hours-count-row" id="filterCount" style="display:none">
+          <select class="hour-select" id="hCount" aria-label="Часов в день"></select>
+          <span class="hour-unit">в день · время гибкое, без привязки к интервалу</span>
+        </div>
+        <div class="presets" id="filterPresets" role="group" aria-label="Быстрые пресеты длительности">
+          <button class="preset-chip" data-preset="2">2 ч</button>
+          <button class="preset-chip" data-preset="4">4 ч</button>
+          <button class="preset-chip" data-preset="8">8 ч</button>
+          <button class="preset-chip" data-preset="day">Весь день</button>
+        </div>
+        <div class="dur-line" id="filterDur"></div>
+      </div>
+
+      <div class="summary" id="summary" aria-live="polite"></div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <section class="content">
+    <div class="content-head">
+      <div class="content-title" id="contentTitle">Фотографы Москвы</div>
+      <div class="content-sub" id="contentSub"></div>
+    </div>
+    <div class="photog-grid" id="grid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <span class="es-emoji">📷</span>
+      В этом городе пока нет фотографов в каталоге.<br>Переключите город выше.
+    </div>
+  </section>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-veil" id="bookVeil">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Бронирование фотографа">
+    <div class="modal-head">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.15rem;">Бронирование</div>
+        <div id="bkPhotog" style="font-size:.9rem;color:rgba(255,255,255,.6);"></div>
+        <div class="bk-citypill" id="bkCity"></div>
+      </div>
+      <button class="modal-x" id="bookCloseBtn" onclick="closeBooking()" aria-label="Закрыть">×</button>
+    </div>
+
+    <!-- FORM VIEW -->
+    <div id="bookForm">
+      <div class="bk-section">
+        <div class="f-label">Даты съёмки <span style="opacity:.6;font-weight:600;">· можно изменить</span></div>
+        <div class="bk-avail" id="bkAvail"></div>
+        <div id="bookCal"></div>
+        <div class="chips-list" id="bookChips"></div>
+      </div>
+
+      <div class="bk-section">
+        <div class="f-label">Часы работы</div>
+        <div class="hours-mode" id="bookMode" role="tablist" aria-label="Режим выбора часов">
+          <button class="hmode-btn active" data-mode="range" role="tab" aria-selected="true">Интервал</button>
+          <button class="hmode-btn" data-mode="count" role="tab" aria-selected="false">Число часов</button>
+        </div>
+        <div class="hours-row" id="bookRange">
+          <select class="hour-select" id="bkFrom" aria-label="Время начала"></select>
+          <span class="hour-dash">—</span>
+          <select class="hour-select" id="bkTo" aria-label="Время окончания"></select>
+        </div>
+        <div class="hours-count-row" id="bookCount" style="display:none">
+          <select class="hour-select" id="bkCount" aria-label="Часов в день"></select>
+          <span class="hour-unit">в день · время гибкое, без привязки к интервалу</span>
+        </div>
+        <div class="presets" id="bookPresets" role="group" aria-label="Быстрые пресеты длительности">
+          <button class="preset-chip" data-preset="2">2 ч</button>
+          <button class="preset-chip" data-preset="4">4 ч</button>
+          <button class="preset-chip" data-preset="8">8 ч</button>
+          <button class="preset-chip" data-preset="day">Весь день</button>
+        </div>
+      </div>
+
+      <div class="bk-cost" id="bkCost">
+        <div class="bk-cost-calc" id="bkCostCalc"></div>
+        <div class="bk-cost-price" id="bkCostPrice"></div>
+      </div>
+
+      <div class="bk-field">
+        <label for="bkName">Ваше имя</label>
+        <input class="bk-input" id="bkName" type="text" placeholder="Как к вам обращаться" autocomplete="name">
+      </div>
+      <div class="bk-field">
+        <label for="bkContact">Телефон или Telegram <span class="req">*</span></label>
+        <input class="bk-input" id="bkContact" type="text" placeholder="+7 … или @username" autocomplete="tel">
+      </div>
+      <div class="bk-field">
+        <label for="bkComment">Комментарий</label>
+        <textarea class="bk-textarea" id="bkComment" rows="2" placeholder="Пожелания к съёмке, формат, детали…"></textarea>
+      </div>
+
+      <div class="bk-err" id="bkErr"></div>
+
+      <button class="bk-send" onclick="submitBooking()">Отправить выбор →</button>
+      <div class="bk-note">Откроется Telegram с готовым сообщением — останется только отправить. Ботов и регистрации нет.</div>
+    </div>
+
+    <!-- SUCCESS VIEW -->
+    <div id="bookSuccess" style="display:none;">
+      <div class="bk-success">
+        <div class="bks-icon" aria-hidden="true">
+          <svg width="26" height="26" fill="none" viewBox="0 0 26 26"><path d="M6 13.5L11 18.5L20 8" stroke="#30D158" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Выбор сформирован</h3>
+        <p>Отправьте сообщение в открывшемся Telegram. Если окно не открылось — нажмите кнопку ниже.</p>
+        <div class="bks-summary" id="bksSummary"></div>
+        <a class="bks-tg" id="bksTgBtn" href="#" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22 3.5L2.5 11c-1.3.5-1.3 1.6-.2 1.9l5 1.5 1.9 6c.3.7.5 1 .9 1 .4 0 .6-.2.9-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9L23.5 5c.3-1.4-.5-2-1.5-1.5z"/></svg>
+          Открыть Telegram
+        </a>
+        <a class="bks-alt" id="bksAlt" href="#">Не открывается? Попробовать через приложение</a>
+        <button class="bks-back" onclick="backToForm()">← Изменить заявку</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div class="modal-veil" id="helpVeil">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Как пользоваться" style="max-width:480px;">
+    <div class="modal-head">
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;margin-bottom:.2rem;">Как пользоваться</div>
+        <div style="font-size:.8rem;color:rgba(255,255,255,.32);">Я-ЛЕТО · подбор фотографов</div>
+      </div>
+      <button class="modal-x" id="helpCloseBtn" onclick="closeHelp()" aria-label="Закрыть">×</button>
+    </div>
+    <ol style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.95rem;">
+      <li style="display:flex;gap:.75rem;align-items:flex-start;"><span aria-hidden="true" style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#BF5AF2,#FF2D55);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.8rem;color:#fff;">1</span><span style="font-size:.875rem;line-height:1.55;color:rgba(255,255,255,.72);">Выберите город — Москва или Санкт-Петербург. Список фотографов переключится мгновенно.</span></li>
+      <li style="display:flex;gap:.75rem;align-items:flex-start;"><span aria-hidden="true" style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#BF5AF2,#FF2D55);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.8rem;color:#fff;">2</span><span style="font-size:.875rem;line-height:1.55;color:rgba(255,255,255,.72);">Отметьте в календаре нужные даты (можно несколько) и задайте часы работы. Прайс почасовой — итог считается автоматически.</span></li>
+      <li style="display:flex;gap:.75rem;align-items:flex-start;"><span aria-hidden="true" style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#BF5AF2,#FF2D55);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.8rem;color:#fff;">3</span><span style="font-size:.875rem;line-height:1.55;color:rgba(255,255,255,.72);">Откройте сайт или Instagram фотографа, чтобы посмотреть работы. Даты и часы можно не заполнять заранее — это можно сделать прямо в форме.</span></li>
+      <li style="display:flex;gap:.75rem;align-items:flex-start;"><span aria-hidden="true" style="flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#BF5AF2,#FF2D55);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.8rem;color:#fff;">4</span><span style="font-size:.875rem;line-height:1.55;color:rgba(255,255,255,.72);">Нажмите «Забронировать», проверьте даты и часы, оставьте контакт — и отправьте заявку. Откроется Telegram с готовым сообщением.</span></li>
+    </ol>
+    <button onclick="closeHelp()" class="bks-back" style="margin-top:1.5rem;border-color:rgba(255,255,255,.16);">Понятно</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  ДАННЫЕ ФОТОГРАФОВ — единый источник, легко редактировать.
+//  pricePerHour: почасовая ставка (₽) — то, что считаем для нас (со скидкой). null = неизвестна.
+//  pricePerHourFull: ставка без скидки (₽) — если есть, показываем зачёркнутой + бейдж −N%.
+//  barter: true — участие по бартеру (без числовой ставки).
+//  availableDates: ['YYYY-MM-DD',...] — свободные даты. В брони календарь ограничивается ими; в карточке строка «Свободно: …». Нет поля = даты по запросу (любые).
+//  TODO: ставка для Марии Атяпшевой (СПб) — пока null («уточним»).
+//  photo: путь к локальному превью или null (тогда — плейсхолдер). Все 18 заполнены.
+//  Ссылки НЕ менять — перенесены из брифа дословно.
+// ════════════════════════════════════════════════════════════
+const PHOTOGRAPHERS = [
+  // ── МОСКВА ──
+  {id:'pasha-raw',city:'msk',name:'Паша RAW',accent:'#FF2D55',pricePerHour:15000,pricePerHourFull:18000,availableDates:['2026-07-23','2026-07-24'],photo:'images/photographers/pasha-raw.jpg',
+    website:{label:'Сайт',url:'https://pasharaw.com'},
+    instagram:'https://instagram.com/pasha.raw',more:[]},
+
+  {id:'pavel-morozov',city:'msk',name:'Павел Морозов',accent:'#FF9F0A',pricePerHour:13000,availableDates:['2026-07-24'],photo:'images/photographers/pavel-morozov.jpg',
+    website:{label:'Сайт',url:'https://morozovpawel.ru'},
+    instagram:null,more:[{label:'Портфолио · события',url:'https://morozovpavel.gallery.photo/?category=events'}]},
+
+  {id:'sasha-polovinkin',city:'msk',name:'Саша Половинкин',accent:'#BF5AF2',pricePerHour:15000,pricePerHourFull:18000,availableDates:['2026-07-24'],photo:'images/photographers/sasha-polovinkin.jpg',
+    website:{label:'Сайт',url:'https://apolovinkin.ru'},
+    instagram:null,more:[]},
+
+  {id:'postoronka',city:'msk',name:'Алина Посторонка + Дмитрий Мурашов',accent:'#0A84FF',pricePerHour:13000,pricePerHourFull:18000,availableDates:['2026-07-24'],photo:'images/photographers/postoronka.jpg',/*портрет Алины (дуэт) — при желании заменить на совместное фото*/
+    website:{label:'Сайт',url:'https://postoronka.ru'},
+    instagram:null,more:[{label:'Награды',url:'https://top100awards.ru/postoronka'}]},
+
+  {id:'pavel-tsarkov',city:'msk',name:'Павел Царьков',accent:'#30D158',barter:true,pricePerHour:null,availableDates:['2026-07-23','2026-07-24'],photo:'images/photographers/pavel-tsarkov.jpg',
+    website:{label:'Сайт',url:'https://paveltsarkov.ru'},
+    instagram:null,more:[]},
+
+  {id:'ksenia-uzille',city:'msk',name:'Ксения Узилле',accent:'#64D2FF',pricePerHour:11000,availableDates:['2026-07-21','2026-07-22'],photo:'images/photographers/ksenia-uzille.jpg',
+    website:{label:'Сайт',url:'https://uzille-ph.ru/ivent'},
+    instagram:'https://www.instagram.com/uzille.ph',more:[]},
+
+  {id:'ivan-volnukhin',city:'msk',name:'Иван Волнухин',accent:'#FF453A',barter:true,pricePerHour:null,availableDates:['2026-07-24'],photo:'images/photographers/ivan-volnukhin.jpg',
+    website:{label:'Сайт',url:'https://ivanvolnukhin.com/reportage'},
+    instagram:'https://instagram.com/ivan_volnukhin_',more:[]},
+
+  {id:'sasha-stepanovsky',city:'msk',name:'Саша Степановский',accent:'#5E5CE6',barter:true,pricePerHour:null,availableDates:['2026-07-20','2026-07-21','2026-07-22','2026-07-23'],photo:'images/photographers/sasha-stepanovsky.jpg',
+    website:{label:'Сайт',url:'https://alex-stepanovskii.ru/reportazh'},
+    instagram:null,more:[]},
+
+  {id:'stas-egorkin',city:'msk',name:'Стас Егоркин',accent:'#FFD60A',barter:true,pricePerHour:null,availableDates:['2026-07-24'],photo:'images/photographers/stas-egorkin.jpg',
+    website:{label:'Сайт',url:'https://egorkinstas.ru/meropriyatiya'},
+    instagram:null,more:[]},
+
+  {id:'anastasia-cheblykova',city:'msk',name:'Анастасия Чеблыкова',accent:'#FF375F',pricePerHour:11000,pricePerHourFull:15000,availableDates:['2026-07-20','2026-07-21','2026-07-22','2026-07-23','2026-07-24'],photo:'images/photographers/anastasia-cheblykova.jpg',
+    website:{label:'Сайт',url:'https://cheblykova.pro'},
+    instagram:'https://instagram.com/cheblykova.pro',more:[]},
+
+  {id:'svetlana-filimonova',city:'msk',name:'Светлана Филимонова',accent:'#32ADE6',pricePerHour:11000,priceNote:'за двоих фотографов',availableDates:['2026-07-20','2026-07-21','2026-07-22','2026-07-23','2026-07-24'],photo:'images/photographers/svetlana-filimonova.jpg',
+    website:{label:'Сайт',url:'https://isfotowed.ru'},
+    instagram:'https://www.instagram.com/svetlana__filimonova',more:[{label:'Instagram · Илья Филимонов',url:'https://www.instagram.com/ilia___filimonov'}]},
+
+  // ── САНКТ-ПЕТЕРБУРГ ──
+  {id:'andrey-nesterov',city:'spb',name:'Андрей Нестеров',accent:'#00C7BE',barter:true,pricePerHour:null,availableDates:['2026-07-20','2026-07-21','2026-07-22','2026-07-23','2026-07-24'],photo:'images/photographers/andrey-nesterov.jpg',
+    website:{label:'События',url:'https://andreynesterov.ru/events'},
+    instagram:null,more:[
+      {label:'Коммерческая съёмка',url:'https://andreynesterov.ru/commercial'},
+      {label:'Портфолио · разное',url:'https://andreynesterov.ru/disk/portfolio-raznoe'},
+      {label:'Деловые портреты',url:'https://andreynesterov.ru/disk/portfolio-delovye-portrety-m18rl8'},
+      {label:'Интерьеры и контент',url:'https://andreynesterov.ru/disk/portfolio-interiery-i-kontent-stk51g'}
+    ]},
+
+  {id:'elena-selkina',city:'spb',name:'Елена Селькина',accent:'#E040FB',pricePerHour:10000,availableDates:['2026-07-20','2026-07-21','2026-07-24'],photo:'images/photographers/elena-selkina.jpg',
+    website:{label:'Сайт',url:'https://helenselkina.com'},
+    instagram:'https://instagram.com/helenselkinaphoto',more:[]},
+
+  {id:'maria-atyapsheva',city:'spb',name:'Мария Атяпшева',accent:'#FF6340',pricePerHour:9000,availableDates:['2026-07-20','2026-07-21','2026-07-22','2026-07-23','2026-07-24'],photo:'images/photographers/maria-atyapsheva.jpg',
+    website:{label:'Сайт',url:'https://atyapsheva.ru'},
+    instagram:'https://www.instagram.com/m_atyapsheva',more:[]},
+
+  {id:'sergey-graf',city:'spb',name:'Сергей Граф',accent:'#34C759',pricePerHour:15000,pricePerHourFull:25000,availableDates:['2026-07-24'],photo:'images/photographers/sergey-graf.jpg',
+    website:{label:'Сайт',url:'https://sergeygraf.ru'},
+    instagram:'https://www.instagram.com/graf_sergey',more:[]},
+
+  {id:'serj-yalygin',city:'spb',name:'Серж Ялыгин',accent:'#FF9500',pricePerHour:10000,availableDates:['2026-07-20','2026-07-21','2026-07-22','2026-07-23','2026-07-24'],photo:'images/photographers/serj-yalygin.jpg',
+    website:{label:'Портфолио',url:'https://yes-serj.ru/disk/for-academy-mw4b5b'},
+    instagram:'https://www.instagram.com/yes_serj',more:[{label:'Портфолио · Wedding Awards',url:'https://yes-serj.ru/disk/25-02-2026-wedding-awards-chernozemye-jmj53m'}]},
+
+  {id:'vladimir-radikovsky',city:'spb',name:'Владимир Радиковский',accent:'#4361EE',pricePerHour:15000,pricePerHourFull:20000,availableDates:['2026-07-24'],photo:'images/photographers/vladimir-radikovsky.jpg',
+    website:{label:'Портфолио',url:'https://radikovskiy.gallery.photo/gallery/wa-x1hf87/'},
+    instagram:'https://www.instagram.com/radikovskiy',more:[{label:'Портфолио · Золото',url:'https://radikovskiy.gallery.photo/gallery/zoloto-nhojve/'}]},
+
+  {id:'ivan-proskurin',city:'spb',name:'Иван Проскурин',accent:'#5AC8FA',barter:true,pricePerHour:null,availableDates:['2026-07-20','2026-07-21'],photo:'images/photographers/ivan-proskurin.jpg',
+    website:{label:'Сайт',url:'https://ivanproskurin.com'},
+    instagram:'https://www.instagram.com/ivanproskurin_photo',more:[{label:'Портфолио · Top100 Awards',url:'https://top100awards.ru/proskurin'}]},
+];
+
+// ─── Получатель заявок в Telegram ───────────────────────────
+// Получатель заявок (Telegram username без @).
+const TELEGRAM_USERNAME = 'anakhita_knyaz';
+
+// ════════════════════════════════════════════════════════════
+//  Состояние (общий источник для фильтра и формы брони)
+// ════════════════════════════════════════════════════════════
+let activeCity = 'msk';
+const selectedDates = new Set();        // ISO 'YYYY-MM-DD'
+let workHours = {from:10, to:18};        // интервал по умолчанию: 10:00–18:00
+let hoursMode = 'range';                 // 'range' (интервал с–до) | 'count' (число часов/день)
+let hoursCount = 8;                      // часов/день в режиме 'count' (любое число 1–24)
+let bookingId = null;                    // фотограф в открытой форме брони
+let lastBuiltText = '';                  // текст заявки для success-экрана
+
+// ─── Локализация ───
+const MONTHS_NOM=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const CITY_FULL={msk:'Москва',spb:'Санкт-Петербург'};
+
+// ─── Утилиты ───
+function pad(n){return n<10?'0'+n:''+n;}
+function isoOf(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}      // m 0-based
+function todayIso(){const t=new Date();return isoOf(t.getFullYear(),t.getMonth(),t.getDate());}
+function parseIso(iso){const[y,m,d]=iso.split('-').map(Number);return{y,m:m-1,d};}
+function fmtDateRu(iso){const p=parseIso(iso);return p.d+' '+MONTHS_GEN[p.m];}
+function fmtHours(h){return pad(h.from)+':00–'+pad(h.to)+':00';}
+function fmtRub(n){return n.toLocaleString('ru-RU')+' ₽';}
+function sortedDates(){return[...selectedDates].sort();}
+function plural(n,forms){const a=Math.abs(n)%100,b=a%10;if(a>10&&a<20)return forms[2];if(b>1&&b<5)return forms[1];if(b===1)return forms[0];return forms[2];}
+function dateWord(n){return plural(n,['дата','даты','дат']);}
+function photogWord(n){return plural(n,['фотограф','фотографа','фотографов']);}
+function hexToRgba(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return'rgba('+r+','+g+','+b+','+a+')';}
+function durOf(h){return h.to-h.from;}
+function dayHours(){return hoursMode==='count'?hoursCount:durOf(workHours);}   // часов/день из активного режима
+function hoursLabel(){return hoursMode==='count'?(hoursCount+' ч/день'):fmtHours(workHours);}
+function totalHours(){return dayHours()*selectedDates.size;}
+
+// ─── Доступные даты фотографа ───
+function availOf(p){return (p&&Array.isArray(p.availableDates)&&p.availableDates.length)?p.availableDates:null;}
+function fmtDateList(isos){            // ['2026-07-20',...] → '20, 21, 24 июля'
+  const byMonth={};
+  [...isos].sort().forEach(iso=>{const p=parseIso(iso);(byMonth[p.m]=byMonth[p.m]||[]).push(p.d);});
+  return Object.keys(byMonth).sort((a,b)=>a-b).map(m=>byMonth[m].join(', ')+' '+MONTHS_GEN[m]).join('; ');
+}
+
+// ─── Расчёт стоимости ───
+function priceFor(p){return (!p.barter&&typeof p.pricePerHour==='number'&&p.pricePerHour>0)?p.pricePerHour:null;}
+function fullPriceFor(p){return (!p.barter&&typeof p.pricePerHourFull==='number'&&p.pricePerHourFull>(p.pricePerHour||0))?p.pricePerHourFull:null;}
+function discountPct(p){const r=priceFor(p),f=fullPriceFor(p);return (r&&f)?Math.round((1-r/f)*100):0;}
+function priceNoteHtml(p){return p.priceNote?'<div class="pc-price-note">'+p.priceNote+'</div>':'';}
+// HTML почасовой ставки для карточки (бартер / скидка / обычная / неизвестна)
+function priceLine(p){
+  if(p.barter)return'<div class="pc-price-barter" style="color:'+p.accent+'">Бартер</div>'+priceNoteHtml(p);
+  const r=priceFor(p);
+  if(!r)return'<div class="pc-price pc-price-tbd">Стоимость — почасовая, уточним при бронировании</div>';
+  const f=fullPriceFor(p);
+  if(f){
+    return'<div class="pc-price-wrap"><span class="pc-price">от '+fmtRub(r)+'<span class="pc-price-unit"> /час</span></span>'
+      +'<span class="pc-price-was">'+fmtRub(f)+'</span><span class="pc-price-off">−'+discountPct(p)+'%</span></div>'+priceNoteHtml(p);
+  }
+  return'<div class="pc-price">от '+fmtRub(r)+'<span class="pc-price-unit"> /час</span></div>'+priceNoteHtml(p);
+}
+
+// ════════════════════════════════════════════════════════════
+//  Persistence
+// ════════════════════════════════════════════════════════════
+const STORAGE_KEY='yaLeto_photog';
+let _saveTimer=null;
+function persist(){clearTimeout(_saveTimer);_saveTimer=setTimeout(_write,300);}
+function _write(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      city:activeCity,dates:sortedDates(),from:workHours.from,to:workHours.to,
+      hoursMode,hoursCount,
+      name:byId('bkName')?.value||'',contact:byId('bkContact')?.value||''
+    }));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+    const s=JSON.parse(raw);
+    if(s.city==='msk'||s.city==='spb')activeCity=s.city;
+    if(typeof s.from==='number'&&typeof s.to==='number'&&s.to>s.from){workHours={from:s.from,to:s.to};}
+    if(s.hoursMode==='range'||s.hoursMode==='count')hoursMode=s.hoursMode;
+    if(typeof s.hoursCount==='number'&&s.hoursCount>=1&&s.hoursCount<=24)hoursCount=Math.round(s.hoursCount);
+    const tIso=todayIso();
+    (s.dates||[]).forEach(d=>{if(typeof d==='string'&&d>=tIso)selectedDates.add(d);}); // отбрасываем прошедшие
+    window._restoredName=s.name||'';window._restoredContact=s.contact||'';
+  }catch(e){}
+}
+window.addEventListener('beforeunload',_write);
+
+function byId(id){return document.getElementById(id);}
+
+// ════════════════════════════════════════════════════════════
+//  Календарь (переиспользуемый: фильтр + форма брони)
+// ════════════════════════════════════════════════════════════
+const cursors={filter:null,book:null};   // {y,m}
+let minCur=null;                          // нельзя листать раньше текущего месяца
+
+function initCursors(){
+  const t=new Date();
+  minCur={y:t.getFullYear(),m:t.getMonth()};
+  // если выбраны даты — фильтр открыть на месяце первой даты
+  const ds=sortedDates();
+  const start=ds.length?parseIso(ds[0]):{y:minCur.y,m:minCur.m};
+  cursors.filter={y:start.y,m:start.m};
+  cursors.book={y:minCur.y,m:minCur.m};
+}
+
+function renderCalInto(elId,key){
+  const el=byId(elId);if(!el)return;
+  const c=cursors[key];
+  const startWd=(new Date(c.y,c.m,1).getDay()+6)%7;       // Пн=0
+  const daysInMonth=new Date(c.y,c.m+1,0).getDate();
+  const tIso=todayIso();
+  const atMin=(c.y<minCur.y)||(c.y===minCur.y&&c.m<=minCur.m);
+  // в брони у фотографа могут быть только определённые свободные даты
+  const avail=key==='book'?availOf(PHOTOGRAPHERS.find(x=>x.id===bookingId)):null;
+  let html='<div class="cal-head">'
+    +'<button class="cal-nav" data-nav="prev"'+(atMin?' disabled':'')+' aria-label="Предыдущий месяц">‹</button>'
+    +'<div class="cal-title">'+MONTHS_NOM[c.m]+' '+c.y+'</div>'
+    +'<button class="cal-nav" data-nav="next" aria-label="Следующий месяц">›</button>'
+    +'</div><div class="cal-grid">';
+  WD.forEach(w=>html+='<div class="cal-wd">'+w+'</div>');
+  for(let i=0;i<startWd;i++)html+='<div></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const iso=isoOf(c.y,c.m,d);
+    const isAvail=avail?avail.includes(iso):false;
+    const disabled=iso<tIso||(avail&&!isAvail);   // в брони недоступные у фотографа даты заблокированы
+    const cls=['cal-day'];
+    if(disabled)cls.push('disabled');
+    if(isAvail)cls.push('avail');
+    if(iso===tIso)cls.push('today');
+    if(selectedDates.has(iso))cls.push('selected');
+    html+='<div class="'+cls.join(' ')+'"'
+      +(disabled?'':' data-date="'+iso+'" role="button" tabindex="0"')
+      +' aria-label="'+d+' '+MONTHS_GEN[c.m]+(isAvail?', свободно':'')+(selectedDates.has(iso)?', выбрано':'')+'">'+d+'</div>';
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function wireCal(elId,key){
+  const el=byId(elId);if(!el)return;
+  el.addEventListener('click',e=>{
+    const nav=e.target.closest('[data-nav]');
+    if(nav){stepMonth(key,nav.dataset.nav==='next'?1:-1);return;}
+    const day=e.target.closest('.cal-day[data-date]');
+    if(day)toggleDate(day.dataset.date);
+  });
+  el.addEventListener('keydown',e=>{
+    const day=e.target.closest('.cal-day[data-date]');
+    if(day&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleDate(day.dataset.date);}
+  });
+}
+function stepMonth(key,delta){
+  const c=cursors[key];let m=c.m+delta,y=c.y;
+  if(m<0){m=11;y--;}if(m>11){m=0;y++;}
+  if(y<minCur.y||(y===minCur.y&&m<minCur.m))return;
+  c.y=y;c.m=m;
+  renderCalInto(key==='filter'?'filterCal':'bookCal',key);
+}
+function toggleDate(iso){
+  if(selectedDates.has(iso))selectedDates.delete(iso);else selectedDates.add(iso);
+  persist();syncAll();
+}
+function removeDate(iso){selectedDates.delete(iso);persist();syncAll();}
+
+// ─── Чипсы дат ───
+function renderChips(elId){
+  const el=byId(elId);if(!el)return;
+  const ds=sortedDates();
+  if(!ds.length){el.className='chips-empty';el.textContent='Даты можно выбрать в календаре или прямо в форме брони.';return;}
+  el.className='chips-list';
+  el.innerHTML=ds.map(iso=>
+    '<span class="date-chip">'+fmtDateRu(iso)
+    +'<span class="chip-x" role="button" tabindex="0" aria-label="Убрать '+fmtDateRu(iso)+'" data-rm="'+iso+'">×</span></span>'
+  ).join('');
+}
+function wireChips(elId){
+  const el=byId(elId);if(!el)return;
+  el.addEventListener('click',e=>{const x=e.target.closest('[data-rm]');if(x)removeDate(x.dataset.rm);});
+  el.addEventListener('keydown',e=>{const x=e.target.closest('[data-rm]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();removeDate(x.dataset.rm);}});
+}
+
+// ════════════════════════════════════════════════════════════
+//  Часы
+// ════════════════════════════════════════════════════════════
+// карты id для каждого контекста (фильтр / модал брони)
+const HOURS_UI={
+  filter:{mode:'filterMode',range:'filterRange',count:'filterCount',from:'hFrom',to:'hTo',countSel:'hCount',presets:'filterPresets',dur:'filterDur'},
+  book:  {mode:'bookMode',  range:'bookRange',  count:'bookCount',  from:'bkFrom',to:'bkTo',countSel:'bkCount',presets:'bookPresets',  dur:null}
+};
+const DAY_HOURS=12;   // «Весь день» = 12 ч (10:00–22:00)
+
+function fillHourSelects(fromId,toId){
+  const f=byId(fromId),t=byId(toId);if(!f||!t)return;
+  let fo='',to='';
+  for(let h=0;h<=23;h++)fo+='<option value="'+h+'">'+pad(h)+':00</option>';
+  for(let h=1;h<=24;h++)to+='<option value="'+h+'">'+pad(h)+':00</option>';
+  f.innerHTML=fo;t.innerHTML=to;
+}
+function fillCountSelect(id){
+  const el=byId(id);if(!el)return;
+  let o='';for(let h=1;h<=24;h++)o+='<option value="'+h+'">'+h+' ч</option>';
+  el.innerHTML=o;
+}
+function onHourChange(fromId,toId){
+  const f=+byId(fromId).value,t=+byId(toId).value;
+  let from=f,to=t;
+  if(to<=from)to=Math.min(24,from+1);
+  workHours={from,to};
+  persist();syncAll();
+}
+function onCountChange(id){
+  let v=Math.round(+byId(id).value);
+  if(!(v>=1))v=1;if(v>24)v=24;
+  hoursCount=v;
+  persist();syncAll();
+}
+function setHoursMode(mode){
+  if((mode!=='range'&&mode!=='count')||mode===hoursMode)return;
+  hoursMode=mode;
+  persist();syncAll();
+}
+function applyPreset(n){
+  if(hoursMode==='count'){
+    hoursCount=(n==='day')?DAY_HOURS:+n;
+  }else if(n==='day'){
+    workHours={from:10,to:22};
+  }else{
+    const len=+n;let from=workHours.from;if(from+len>24)from=24-len;workHours={from,to:from+len};
+  }
+  persist();syncAll();
+}
+// единый рендер блока часов: переключатель + поля активного режима + пресеты + dur-line
+function renderHoursUI(scope){
+  const c=HOURS_UI[scope];if(!c)return;
+  const mg=byId(c.mode);
+  if(mg)mg.querySelectorAll('.hmode-btn').forEach(b=>{
+    const on=b.dataset.mode===hoursMode;
+    b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+  const rangeEl=byId(c.range),countEl=byId(c.count);
+  if(rangeEl)rangeEl.style.display=hoursMode==='range'?'':'none';
+  if(countEl)countEl.style.display=hoursMode==='count'?'':'none';
+  const f=byId(c.from),t=byId(c.to);
+  if(f)f.value=workHours.from;if(t)t.value=workHours.to;
+  const cs=byId(c.countSel);if(cs)cs.value=hoursCount;
+  if(c.dur){const el=byId(c.dur);if(el)el.innerHTML='= <b>'+dayHours()+' ч</b> в день';}
+  syncPresets(c.presets);
+}
+function syncPresets(groupId){
+  const g=byId(groupId);if(!g)return;
+  const dur=dayHours();
+  const isDay=(hoursMode==='count')?(hoursCount===DAY_HOURS):(workHours.from===10&&workHours.to===22);
+  g.querySelectorAll('.preset-chip').forEach(chip=>{
+    const p=chip.dataset.preset;
+    const on=(p==='day')?isDay:(!isDay&&+p===dur);
+    chip.classList.toggle('active',on);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  Сводка фильтра
+// ════════════════════════════════════════════════════════════
+function renderSummary(){
+  const el=byId('summary');if(!el)return;
+  const n=selectedDates.size,dur=dayHours();
+  let parts=[CITY_FULL[activeCity]];
+  if(n)parts.push(n+' '+dateWord(n));else parts.push('даты не выбраны');
+  parts.push(hoursLabel());
+  let txt=parts.join(' · ');
+  if(n)txt+=' · <span class="sum-total">итого '+totalHours()+' ч</span>';
+  else txt+=' · <span class="sum-total">'+dur+' ч/день</span>';
+  el.innerHTML=txt;
+  // короткая сводка для мобильного тоггла
+  const ft=byId('ftSummary');
+  if(ft)ft.textContent=CITY_FULL[activeCity]+' · '+(n?n+' '+dateWord(n):'даты —')+' · '+dur+' ч/день';
+}
+
+// ════════════════════════════════════════════════════════════
+//  Карточки фотографов
+// ════════════════════════════════════════════════════════════
+const IG_SVG='<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor"/></svg>';
+const WEB_SVG='<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 1.5C7 1.5 5 4 5 7s2 5.5 2 5.5M7 1.5C7 1.5 9 4 9 7s-2 5.5-2 5.5M1.5 7h11" stroke="currentColor" stroke-width="1.3"/></svg>';
+
+function initials(name){
+  const words=name.replace(/[+]/g,' ').split(/\s+/).filter(Boolean);
+  let s=(words[0]?.[0]||'')+(words[1]?.[0]||'');
+  return s.toUpperCase()||'?';
+}
+
+function makeCard(p,idx){
+  const card=document.createElement('div');
+  card.className='photog-card fade-in';
+  card.id='pc-'+p.id;
+  card.style.cssText='--accent:'+p.accent+';--accent-glow:'+hexToRgba(p.accent,.45)+';--accent-soft:'+hexToRgba(p.accent,.14)+';animation-delay:'+(idx*45)+'ms';
+  const bg='linear-gradient(150deg,'+hexToRgba(p.accent,.24)+' 0%,#0d0d14 65%)';
+
+  let links=(p.website&&p.website.url)?'<a class="pc-link" href="'+p.website.url+'" target="_blank" rel="noopener">'+WEB_SVG+p.website.label+'</a>':'';
+  if(p.instagram)links+='<a class="pc-link" href="'+p.instagram+'" target="_blank" rel="noopener">'+IG_SVG+'Instagram</a>';
+  (p.more||[]).forEach(m=>{links+='<a class="pc-link pc-link-more" href="'+m.url+'" target="_blank" rel="noopener">'+WEB_SVG+m.label+'</a>';});
+  const av=availOf(p);
+  const availLine=av?'<div class="pc-avail"><span class="pc-avail-dot"></span>Свободно: '+fmtDateList(av)+'</div>':'';
+
+  card.innerHTML=
+    '<div class="pc-img-wrap">'
+      +'<span class="pc-city-badge">'+CITY_FULL[p.city]+'</span>'
+      +(p.photo?'<img src="'+p.photo+'" alt="Работы: '+p.name+'" loading="lazy" style="object-position:'+(p.photoPos||'center')+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">':'')
+      +'<div class="pc-placeholder" style="'+(p.photo?'display:none':'display:flex')+';background:'+bg+';color:'+p.accent+'">'+initials(p.name)+'</div>'
+      +'<div class="pc-overlay"></div>'
+      +'<div class="pc-name">'+p.name+'</div>'
+    +'</div>'
+    +'<div class="pc-foot">'
+      +priceLine(p)
+      +availLine
+      +'<div class="pc-links">'+links+'</div>'
+      +'<button class="pc-book" onclick="openBooking(\''+p.id+'\')">Забронировать</button>'
+    +'</div>';
+  return card;
+}
+
+function renderGrid(){
+  const grid=byId('grid');
+  grid.innerHTML='';
+  const list=PHOTOGRAPHERS.filter(p=>p.city===activeCity);
+  list.forEach((p,i)=>grid.appendChild(makeCard(p,i)));
+  byId('contentTitle').textContent='Фотографы '+(activeCity==='msk'?'Москвы':'Санкт-Петербурга');
+  byId('contentSub').textContent=list.length+' '+photogWord(list.length);
+  byId('emptyState').style.display=list.length?'none':'block';
+  grid.style.display=list.length?'':'none';
+}
+
+// ─── Счётчики и сегмент города ───
+function renderCounts(){
+  const m=PHOTOGRAPHERS.filter(p=>p.city==='msk').length;
+  const s=PHOTOGRAPHERS.filter(p=>p.city==='spb').length;
+  byId('cnt-msk').textContent='('+m+')';
+  byId('cnt-spb').textContent='('+s+')';
+  const hc=byId('heroCount');if(hc)hc.textContent=String(m+s);
+}
+function setCity(city){
+  if(city!==activeCity){
+    activeCity=city;
+    document.querySelectorAll('.seg-btn').forEach(b=>{
+      const on=b.dataset.city===city;
+      b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');
+    });
+    renderGrid();renderSummary();persist();
+    if(window.innerWidth<=900){
+      byId('grid').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  Синхронизация всего UI после изменения состояния
+// ════════════════════════════════════════════════════════════
+function syncAll(){
+  renderCalInto('filterCal','filter');
+  renderChips('filterChips');
+  renderHoursUI('filter');
+  renderSummary();
+  // форма брони (если открыта)
+  if(bookingId){
+    renderCalInto('bookCal','book');
+    renderChips('bookChips');
+    renderHoursUI('book');
+    renderAvailNote(0);
+    renderCost();
+  }
+}
+
+// заметка о свободных датах фотографа в модале брони
+function renderAvailNote(pruned){
+  const el=byId('bkAvail');if(!el)return;
+  const av=availOf(PHOTOGRAPHERS.find(x=>x.id===bookingId));
+  if(!av){el.style.display='none';el.innerHTML='';return;}
+  el.style.display='';
+  let html='<span class="bk-avail-dot"></span><b>Свободные даты:</b> '+fmtDateList(av)+' · выбор ограничен ими';
+  if(pruned>0)html+='<span class="bk-avail-warn">Снято недоступных у фотографа дат: '+pruned+'</span>';
+  el.innerHTML=html;
+}
+
+// ════════════════════════════════════════════════════════════
+//  Бронирование
+// ════════════════════════════════════════════════════════════
+function openBooking(id){
+  const p=PHOTOGRAPHERS.find(x=>x.id===id);if(!p)return;
+  bookingId=id;
+  byId('bkPhotog').textContent=p.name;
+  byId('bkCity').innerHTML='📍 '+CITY_FULL[p.city];
+  // показать форму, спрятать success
+  byId('bookForm').style.display='';
+  byId('bookSuccess').style.display='none';
+  byId('bkErr').classList.remove('on');
+  byId('bkContact').classList.remove('err');
+  // если у фотографа заданы свободные даты — оставляем из выбранных только доступные
+  const av=availOf(p);
+  let pruned=0;
+  if(av){[...selectedDates].forEach(iso=>{if(!av.includes(iso)){selectedDates.delete(iso);pruned++;}});if(pruned)persist();}
+  // календарь брони открываем на месяце первой выбранной (или первой свободной) даты
+  const ds=sortedDates();
+  const om=ds.length?parseIso(ds[0]):(av?parseIso([...av].sort()[0]):{y:minCur.y,m:minCur.m});
+  cursors.book={y:om.y,m:om.m};
+  renderCalInto('bookCal','book');
+  renderChips('bookChips');
+  renderHoursUI('book');
+  renderAvailNote(pruned);
+  renderCost();
+  byId('bookVeil').classList.add('on');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>byId('bookCloseBtn')?.focus(),320);
+}
+function closeBooking(){
+  byId('bookVeil').classList.remove('on');
+  document.body.style.overflow='';
+  const trigger=bookingId?byId('pc-'+bookingId)?.querySelector('.pc-book'):null;
+  bookingId=null;
+  if(trigger)trigger.focus();
+}
+function backToForm(){
+  byId('bookSuccess').style.display='none';
+  byId('bookForm').style.display='';
+  byId('bookCloseBtn')?.focus();
+}
+
+function renderCost(){
+  const p=PHOTOGRAPHERS.find(x=>x.id===bookingId);if(!p)return;
+  const n=selectedDates.size,dur=dayHours(),total=dur*n;
+  const calc=byId('bkCostCalc'),pr=byId('bkCostPrice');
+  if(n){
+    calc.innerHTML=dur+' ч/день × '+n+' '+dateWord(n)+' = <b>'+total+' ч</b>';
+  }else{
+    calc.innerHTML='<b>'+dur+' ч/день</b> · даты пока не выбраны';
+  }
+  if(p.barter){
+    pr.className='bk-cost-price has-price';
+    pr.innerHTML='Участие по <span class="bk-sum" style="color:'+p.accent+'">бартеру</span> · условия обсудим с менеджером';
+    return;
+  }
+  const price=priceFor(p),full=fullPriceFor(p);
+  const off=full?' (скидка −'+discountPct(p)+'%, без скидки '+fmtRub(full*total)+')':'';
+  const note=p.priceNote?' · '+p.priceNote:'';
+  if(price&&total>0){
+    pr.className='bk-cost-price has-price';
+    pr.innerHTML='Ориентировочно <span class="bk-sum">'+fmtRub(price*total)+'</span>'+off+note+' · точную стоимость подтвердит менеджер';
+  }else if(price){
+    pr.className='bk-cost-price has-price';
+    pr.innerHTML='Ставка <span class="bk-sum">от '+fmtRub(price)+'/час</span>'+note+' · итог посчитаем по выбранным датам';
+  }else{
+    pr.className='bk-cost-price';
+    pr.textContent='Стоимость уточним при подтверждении.';
+  }
+}
+
+function buildBookingText(p){
+  const ds=sortedDates(),n=ds.length,dur=dayHours(),total=dur*n;
+  const name=(byId('bkName').value||'').trim();
+  const contact=(byId('bkContact').value||'').trim();
+  const comment=(byId('bkComment').value||'').trim();
+  const price=priceFor(p),full=fullPriceFor(p);
+  const lines=[
+    'Заявка на фотографа · Я-ЛЕТО 2026','',
+    'Фотограф: '+p.name,
+    'Город: '+CITY_FULL[p.city],
+    'Даты: '+(n?ds.map(fmtDateRu).join(', ')+' ('+n+')':'не выбраны'),
+    'Часы: '+(hoursMode==='count'?(dur+' ч/день · время по договорённости'):(fmtHours(workHours)+' ('+dur+' ч/день)')),
+    'Итого часов: '+(n?total:'—')
+  ];
+  if(p.barter){
+    lines.push('Условие: бартер');
+  }else if(price){
+    lines.push('Ставка: '+fmtRub(price)+'/час'+(p.priceNote?' ('+p.priceNote+')':'')+(full?' (без скидки '+fmtRub(full)+'/час, −'+discountPct(p)+'%)':''));
+    if(total>0)lines.push('Ориентировочная стоимость: '+fmtRub(price*total)+' (точную подтвердит менеджер)');
+  }
+  lines.push('');
+  if(name)lines.push('Имя: '+name);
+  lines.push('Контакт: '+contact);
+  if(comment)lines.push('Комментарий: '+comment);
+  return lines.join('\n');
+}
+
+function tgUrl(text){return'https://t.me/'+TELEGRAM_USERNAME+'?text='+encodeURIComponent(text);}
+function tgFallbackUrl(text){return'tg://resolve?domain='+TELEGRAM_USERNAME+'&text='+encodeURIComponent(text);}
+
+function submitBooking(){
+  const p=PHOTOGRAPHERS.find(x=>x.id===bookingId);if(!p)return;
+  const contactEl=byId('bkContact');
+  const contact=(contactEl.value||'').trim();
+  const errors=[];
+  if(selectedDates.size<1)errors.push('Выберите хотя бы одну дату съёмки.');
+  if(dayHours()<1)errors.push('Укажите корректные часы работы.');
+  if(!contact){errors.push('Оставьте телефон или Telegram для связи.');contactEl.classList.add('err');}
+  else contactEl.classList.remove('err');
+  const errEl=byId('bkErr');
+  if(errors.length){
+    errEl.innerHTML=errors.join('<br>');
+    errEl.classList.add('on');
+    return;
+  }
+  errEl.classList.remove('on');
+  const text=buildBookingText(p);
+  lastBuiltText=text;
+  persist();
+  // открыть Telegram у нужного получателя
+  window.open(tgUrl(text),'_blank','noopener');
+  // success-экран
+  byId('bksSummary').textContent=text;
+  byId('bksTgBtn').href=tgUrl(text);
+  byId('bksAlt').href=tgFallbackUrl(text);
+  byId('bookForm').style.display='none';
+  byId('bookSuccess').style.display='';
+  byId('bookSuccess').scrollTop=0;
+  byId('bksTgBtn').focus();
+}
+
+// fallback-ссылка через приложение
+document.addEventListener('click',e=>{
+  if(e.target.closest('#bksAlt')){e.preventDefault();window.location.href=tgFallbackUrl(lastBuiltText);}
+});
+
+// ════════════════════════════════════════════════════════════
+//  Help modal
+// ════════════════════════════════════════════════════════════
+function openHelp(){byId('helpVeil').classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>byId('helpCloseBtn')?.focus(),320);}
+function closeHelp(){byId('helpVeil').classList.remove('on');if(!byId('bookVeil').classList.contains('on'))document.body.style.overflow='';byId('helpBtn')?.focus();}
+
+// ════════════════════════════════════════════════════════════
+//  Wiring & init
+// ════════════════════════════════════════════════════════════
+function wireStatic(){
+  // город
+  document.querySelectorAll('.seg-btn').forEach(b=>b.addEventListener('click',()=>setCity(b.dataset.city)));
+  // часы — интервал
+  byId('hFrom').addEventListener('change',()=>onHourChange('hFrom','hTo'));
+  byId('hTo').addEventListener('change',()=>onHourChange('hFrom','hTo'));
+  byId('bkFrom').addEventListener('change',()=>onHourChange('bkFrom','bkTo'));
+  byId('bkTo').addEventListener('change',()=>onHourChange('bkFrom','bkTo'));
+  // часы — число часов/день
+  byId('hCount').addEventListener('change',()=>onCountChange('hCount'));
+  byId('bkCount').addEventListener('change',()=>onCountChange('bkCount'));
+  // переключатель режима часов
+  byId('filterMode').addEventListener('click',e=>{const b=e.target.closest('.hmode-btn');if(b)setHoursMode(b.dataset.mode);});
+  byId('bookMode').addEventListener('click',e=>{const b=e.target.closest('.hmode-btn');if(b)setHoursMode(b.dataset.mode);});
+  // пресеты
+  byId('filterPresets').addEventListener('click',e=>{const c=e.target.closest('.preset-chip');if(c)applyPreset(c.dataset.preset);});
+  byId('bookPresets').addEventListener('click',e=>{const c=e.target.closest('.preset-chip');if(c)applyPreset(c.dataset.preset);});
+  // календари и чипсы
+  wireCal('filterCal','filter');wireChips('filterChips');
+  wireCal('bookCal','book');wireChips('bookChips');
+  // поля брони — сохраняем имя/контакт
+  byId('bkName').addEventListener('input',persist);
+  byId('bkContact').addEventListener('input',()=>{byId('bkContact').classList.remove('err');persist();});
+  // мобильный тоггл фильтров
+  byId('filtersToggle').addEventListener('click',()=>{
+    const f=byId('filters');const collapsed=f.classList.toggle('collapsed');
+    byId('filtersToggle').setAttribute('aria-expanded',collapsed?'false':'true');
+  });
+  // закрытие модалок по клику на фон
+  byId('bookVeil').addEventListener('click',e=>{if(e.target===e.currentTarget)closeBooking();});
+  byId('helpVeil').addEventListener('click',e=>{if(e.target===e.currentTarget)closeHelp();});
+  // ESC
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(byId('helpVeil').classList.contains('on'))closeHelp();
+    else if(byId('bookVeil').classList.contains('on'))closeBooking();
+  });
+  // tab-trap для модалок
+  [byId('bookVeil').querySelector('.modal-box'),byId('helpVeil').querySelector('.modal-box')].forEach(box=>{
+    box.addEventListener('keydown',e=>{
+      if(e.key!=='Tab')return;
+      const f=Array.from(box.querySelectorAll('button:not([disabled]),a[href],input,textarea,select,[tabindex="0"]')).filter(el=>el.offsetParent!==null);
+      if(!f.length)return;
+      const first=f[0],last=f[f.length-1];
+      if(e.shiftKey){if(document.activeElement===first){e.preventDefault();last.focus();}}
+      else{if(document.activeElement===last){e.preventDefault();first.focus();}}
+    });
+  });
+}
+
+function init(){
+  loadState();
+  initCursors();
+  fillHourSelects('hFrom','hTo');
+  fillHourSelects('bkFrom','bkTo');
+  fillCountSelect('hCount');
+  fillCountSelect('bkCount');
+  // восстановить имя/контакт
+  if(window._restoredName)byId('bkName').value=window._restoredName;
+  if(window._restoredContact)byId('bkContact').value=window._restoredContact;
+  // город из состояния
+  document.querySelectorAll('.seg-btn').forEach(b=>{
+    const on=b.dataset.city===activeCity;
+    b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+  renderCounts();
+  renderGrid();
+  wireStatic();
+  syncAll();
+  // на мобильном фильтр свёрнут по умолчанию
+  if(window.innerWidth<=900){byId('filters').classList.add('collapsed');byId('filtersToggle').setAttribute('aria-expanded','false');}
+  console.log('✅ Я-ЛЕТО · Фотографы · '+PHOTOGRAPHERS.length+' загружено');
+}
+
+init();
+</script>
+</body>
+</html>
